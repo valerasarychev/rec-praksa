@@ -198,6 +198,14 @@ mark{background:transparent;color:inherit;font-weight:700;text-decoration:underl
 @media(max-width:620px){.courseFoot{gap:14px}}
 @media(max-width:390px){.courseFoot{gap:9px}.courseFoot .link .ic{display:none}.courseFoot .soft{padding-inline:10px;gap:4px}}
 
+.syncHome{margin-top:13px;padding:12px 16px;border-radius:15px;color:var(--link);font-size:14px;background:var(--soft)}
+.syncActions{gap:8px 18px;margin:8px 0 16px}.syncActions .soft{font-size:14px;padding-inline:16px}
+#syncStatus{margin:6px 0 12px;line-height:1.45}
+[data-sync=retry] .tools [data-act=settings],[data-sync=pending] .tools [data-act=settings]{position:relative}
+[data-sync=retry] .tools [data-act=settings]:after,[data-sync=pending] .tools [data-act=settings]:after{content:'';position:absolute;top:0;right:0;border:2px solid var(--panel);width:8px;height:8px;border-radius:50%;background:var(--accent)}
+[data-sync=retry] .tools [data-act=settings]:after{background:var(--red)}
+
+
 </style><script src="https://telegram.org/js/telegram-web-app.js?65"></script></head>
 <body><header><div class="wrap head"></div></header><aside id="warn" hidden></aside><main class="wrap"><div class="loading">Reč praksa</div></main>
 <dialog id="modal" aria-labelledby="dlgTitle"></dialog><div id="msg" role="status"></div>
@@ -3460,7 +3468,7 @@ document.addEventListener('click',e=>{
  if(a==='stats')return statSheet();
  if(a==='export')return download();
  if(a==='import')return $('#upload').click();
- if(a==='reset')return confirmBox('Сбросить прогресс?','Все оценки, история занятий и черновики будут удалены. Настройки сохранятся.','Сбросить',()=>{S={...empty(),set:S.set,goal:S.goal};save();go('home');toast('Прогресс сброшен')});
+ if(a==='reset')return confirmBox('Сбросить прогресс?','Оценки и история занятий будут сброшены '+restoreScope()+'. Локальные черновики удалятся. Настройки и отдельная резервная копия сохранятся.','Сбросить',()=>{S={...empty(),set:S.set,goal:S.goal};save(true);go('home');toast('Прогресс сброшен')});
  if(a==='setup')return setup(+v,route==='list'&&!modal.open?filter.g:route==='train'&&z?.t===+v?z.g:'');
  if(a==='start')return begin(scope.t,scope.g);
  if(a==='quick')return begin(0,'');
@@ -3775,7 +3783,7 @@ function resumeStudy(){
  return possible[S.last]?S.last:Object.keys(possible).find(r=>possible[r])
 }
 function go(r){
- if(modal.open)modal.close();route=r;render3();window.scrollTo(0,0)
+ if(modal.open)modal.close();route=r;render3();window.scrollTo(0,0);releaseRemote()
 }
 function render3(){
  document.body.dataset.screen=route;
@@ -3797,7 +3805,8 @@ function home(){
  main.innerHTML=`<section class="hero">${$('#scene').innerHTML}<div class="welcome">
  <h1 lang="sr-Latn">${h>=5&&h<11?'Dobro jutro':h>=11&&h<18?'Dobar dan':'Dobro veče'}!</h1>
  <p>${!z&&a<units.length?'Урок '+(u.j+1)+' · ':''}${esc(label)}</p>
- <div class="actions">${btn('todayStart',ic('play',16)+sub,'primary')}${btn('course','Весь курс '+ic('arrow',17),'outline')}</div></div></section>
+ <div class="actions">${loadingProfile?'<button data-act="todayStart" class="primary" disabled>Сверяю прогресс…</button>':btn('todayStart',ic('play',16)+sub,'primary')}${btn('course','Весь курс '+ic('arrow',17),'outline')}</div></div></section>
+ ${autoOn()?'<p class="syncHome" role="status" id="syncHome" '+(['error','full'].includes(autoPhase)?'':'hidden')+'>'+esc(status3())+'</p>':''}
  <div class="columns dash"><section><div class="row section"><h2>Сегодня</h2>${btn('goal',ic('gear',15)+'Цель','link')}</div>
  <div class="panel"><button data-act="goal" class="todayGoal"><span class="ring" style="--p:${Math.min(100,now/S.goal*100)}%"><span>${now>=S.goal?ic('check',21):ic('train',23)}</span></span><span class="info"><strong>${now>=S.goal?'Цель дня достигнута':'Задания за день'}</strong><small>${now>=S.goal?'Отличная работа!':'Ваш темп · '+count(S.goal)}</small></span><b>${now} / ${S.goal}</b></button>
  ${row3('practice','','history','Практика',p.d+' к повторению · '+p.n+' новых',isActive()?'Начата':'')}
@@ -3839,8 +3848,10 @@ function milestones(){
 function goalContent(){return `<label class="setting">Цель на день ${selector('goalSelect','Дневная цель',[5,10,15,20,30,40].map(n=>opt(n,count(n),S.goal)).join(''))}</label>`}
 function settingBody(){return `${goalContent()}<label class="setting">Размер занятия ${sizeSelect('setsize')}</label>
  <label class="setting">Виброотклик<input type="checkbox" data-key="haptic" ${S.set.haptic?'checked':''}></label>
- <h3>Сохранение и перенос</h3><p class="muted" id="syncStatus">${esc(status3())}</p>
- ${cloudAvailable?btn('sync3','Синхронизация Telegram','soft'):''}
+ <h3>Сохранение и перенос</h3>${autoOptions()}
+ <p class="muted" id="syncStatus" role="status">${esc(status3())}</p>
+ ${cloudAvailable?'<div class="actions syncActions">'+(autoOn()?btn('syncNow','Сверить сейчас','soft'):'')+btn('sync3','Резервная копия','link')+'</div>':''}
+ ${recoveryOption()}
  <p class="muted">При переходе из браузера в Telegram перенесите резервную копию. Подходят версии 1.1, 2.0 и 3.0.</p>
  <div class="actions">${btn('export',ic('download',17)+'Скачать JSON')}${btn('import',ic('upload',17)+'Импорт JSON')}${btn('paste3','Перенести текстом','link')}${btn('privacy','Данные','link')}</div>${btn('reset','Сбросить прогресс','link danger')}
  <p class="muted">Reč praksa · SRB Training 3.0 · Google Sans</p>`}
@@ -3850,6 +3861,7 @@ function input3(el){
  return false
 }
 function change3(el,id){
+ if(id==='autoSwitch'){let y=modal.scrollTop;autoSwitch(el.checked);settings();modal.scrollTop=y;return true}
  if(id==='wFilter'){wFilter=el.value;listWords();return true}
  if(id==='setsize'){S.set.size=+el.value;save();refresh();return true}
  if(id==='goalSelect'){S.goal=+el.value;save();refresh();return true}
@@ -3870,6 +3882,387 @@ document.addEventListener('keydown',e=>{
  if(['learn','study'].includes(route)&&/^[1-4]$/.test(e.key))$$('.choice:not([disabled])')[Number(e.key)-1]?.click()
 });
 document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-act="ins3"]'))e.preventDefault()});
+
+
+
+// One writer per Telegram installation. No shared mutable index or bot credentials.
+// The materialized learner state is kept separate from the device's contribution.
+const syncPrefix='rp4_head_',syncId=/^[a-f0-9]{20}$/,syncGroups='pcvfds';
+const copyState=x=>JSON.parse(JSON.stringify(x)), sameState=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const newWriter=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const autoSupported=()=>cloudAvailable&&!!globalThis.crypto?.getRandomValues;
+const autoOn=()=>autoSupported()&&!!replica?.enabled;
+const newBranch=(epoch=0,id=newWriter())=>({id,rev:0,epoch,cells:{}});
+let replica=null,shadow=null,bootReady=false,autoTimer,autoPoll,syncFlight=null,repeatSync=false;
+let autoPhase='start',lastGood=0,retries=0,waitingForView=false,foreground=false,editedAt=0,loadingProfile=false;
+let cache=new Map();
+const allowedCell=k=>/^(goal|last|session|deck|current|slot\/(extra|[0-9]|1[0-9]|2[0-3])|set\/(ru|exp|strict|size|theme|haptic))$/.test(k)||
+ /^(p|days|log|vocab|done|tests|fix)\/[^/]+$/.test(k)&&!['__proto__','constructor','prototype'].includes(k.split('/')[1]);
+const isCount=k=>/^(days|log|p|vocab)\//.test(k);
+const stampOK=n=>Number.isSafeInteger(n)&&n>=0&&n<8640000000000000;
+function checkBranch(b){
+ if(!obj(b)||!syncId.test(b.id)||!stampOK(b.epoch)||!stampOK(b.rev)||!obj(b.cells))throw Error('Некорректная версия');
+ for(const [k,c] of Object.entries(b.cells)){
+  if(!allowedCell(k)||!Array.isArray(c)||!stampOK(c[0])||c[0]>b.rev||c.length!==(isCount(k)?4:2))throw Error('Некорректная запись');
+  if(isCount(k)&&!c.slice(2).every(v=>Array.isArray(v)&&v.length===(k.startsWith('p/')?3:2)&&v.every(num)))throw Error('Некорректные оценки')
+ }
+ return b
+}
+function fieldsOf(s){
+ const a={goal:s.goal,last:s.last,session:s.session,deck:s.deck,current:null};
+ for(const kind of ['p','days','log','vocab','fix','done','tests','set'])
+  for(const [id,v] of Object.entries(s[kind]))a[kind+'/'+id]=v;
+ for(const [id,z] of Object.entries(s.paused))a['slot/'+id]=z;
+ if(s.learn){a.current=s.learn.mode==='course'?'slot/'+s.learn.j:'slot/extra';a[a.current]=s.learn}
+ return a
+}
+function counters(k,x){
+ if(k.startsWith('p/'))return x?[x.r,x.w,x.s-x.r-x.w]:[0,0,0];
+ if(k.startsWith('vocab/'))return x?[x.n-x.w,x.w]:[0,0];
+ return x?[x.r,x.a-x.r]:[0,0]
+}
+function totalsOf(k,v,arr){
+ const [a,b,c]=arr;
+ if(k.startsWith('p/'))return {b:v.b,d:v.d,r:a,w:b,s:a+b+c};
+ if(k.startsWith('vocab/'))return {b:v.b,d:v.d,n:a+b,w:b};
+ return {a:a+b,r:a}
+}
+// Existing 3.0 snapshots can be copies of the same history. Only subsequent
+// independent increments are added across writers. Re-reading never counts twice.
+function recordChanges(b,before,after,time,baseline=false){
+ let touched=false,activeChanged=false;
+ for(const k of new Set([...Object.keys(before),...Object.keys(after)])){
+  const old=before[k],val=after[k];
+  if(sameState(old,val))continue;
+  if(k===after.current||k==='current')activeChanged=true;
+  if(k==='session'||k==='deck'||k===after.current)editedAt=Date.now();
+  if(isCount(k)){
+   const now=counters(k,val),prev=counters(k,old),cell=b.cells[k],zero=now.map(()=>0);
+   const delta=baseline?zero:now.map((v,i)=>Math.max(0,v-prev[i])+(cell?.[2][i]||0));
+   b.cells[k]=[time,val?.b===undefined?null:{b:val.b,d:val.d},delta,baseline?now:cell?.[3]||zero]
+  }else if(k.startsWith('slot/')&&val==null){
+   // Course slots move between active and paused, only explicit resets erase them.
+   if(k==='slot/extra')b.cells[k]=[time,null]
+  }else b.cells[k]=[time,val??null];
+  touched=true
+ }
+ if(activeChanged)b.cells.current=[time,after.current];
+ if(touched&&after.last&&(!sameState(before[after.current],after[after.current])||before.current!==after.current||!sameState(before.session,after.session)||!sameState(before.deck,after.deck)))b.cells.last=[time,after.last];
+ if(touched)b.rev=time;
+ return touched
+}
+function materialize(branches,drafts){
+ const winners=new Map(),counts=new Map(),s=empty(),slots={};
+ let current=null;
+ for(const b of [...branches].sort((a,b)=>a.id.localeCompare(b.id))){
+  for(const [k,c] of Object.entries(b.cells)){
+   const best=winners.get(k);
+   if(!best||(/^(done|tests)\//.test(k)?c[1]>=best[1]:c[0]>=best[0]))winners.set(k,c);
+   if(!isCount(k))continue;
+   if(!counts.has(k))counts.set(k,[c[2].map(()=>0),c[3].map(()=>0)]);
+   const [inc,old]=counts.get(k);
+   c[2].forEach((n,i)=>{inc[i]+=n;old[i]=Math.max(old[i],c[3][i])})
+  }
+ }
+ for(const [k,c] of winners){
+  let v=c[1];const [kind,id]=k.split('/');
+  if(counts.has(k)){const [inc,old]=counts.get(k);v=totalsOf(k,v,inc.map((n,i)=>n+old[i]))}
+  if(v==null)continue;
+  if(kind==='slot')slots[k]=v;
+  else if(kind==='current')current=v;
+  else if(id!==undefined)s[kind][id]=v;
+  else s[k]=v
+ }
+ if(Object.hasOwn(slots,current))s.learn=slots[current];
+ for(const [k,z] of Object.entries(slots))if(k!==current&&z.mode==='course'&&running(z))s.paused[z.j]=z;
+ s.drafts=drafts;
+ return validate(copyState(s))
+}
+function initReplica(raw){
+ replica=null;if(!autoSupported())return;
+ shadow=copyState(fieldsOf(S));
+ if(raw?.me){
+  try{
+   checkBranch(raw.me);
+   if(!obj(raw.seen)||!Object.entries(raw.seen).every(([id,v])=>syncId.test(id)&&stampOK(v))||!stampOK(raw.clock)||!stampOK(raw.ack))throw Error();
+   replica=raw;lastGood=raw.lastGood||0;return
+  }catch{autoPhase='invalid';return}
+ }
+ replica={me:newBranch(),enabled:true,clock:0,ack:0,seen:{}};
+ if(stamp)recordChanges(replica.me,fieldsOf(empty()),shadow,stamp,true);
+ replica.clock=replica.me.rev;editedAt=0
+}
+function nextRevision(){return replica.clock=Math.max(Date.now(),replica.clock+1,replica.me.rev+1)}
+function captureProgress(replace=false){
+ if(!replica)return;
+ const next=copyState(fieldsOf(S)),rev=nextRevision();
+ if(replace){
+  replica.me=newBranch(rev,replica.me.id);
+  replica.ack=0;replica.seen={};
+  recordChanges(replica.me,fieldsOf(empty()),next,rev,true);
+  replica.me.rev=rev
+ }else if(!recordChanges(replica.me,shadow,next,rev))return;
+ shadow=next;
+ if(autoOn()){
+  phase('pending');
+  const typing=document.activeElement?.matches('#write3,.blank');
+  requestSync(typing?850:400)
+ }
+}
+const pending=()=>!!replica&&replica.me.rev>replica.ack;
+function syncMessage(){
+ if(!autoSupported())return inTG?'Для автосинхронизации откройте Mini App в обновлённом Telegram.':'Сохранение на этом устройстве. Для автосинхронизации откройте приложение в Telegram.';
+ if(!replica)return 'Не удалось прочитать настройки синхронизации. Сохраните копию JSON.';
+ if(!replica.enabled)return 'Автосинхронизация на этом устройстве отключена.';
+ if(autoPhase==='error')return 'Синхронизация отложена. Результаты на устройстве, следующая попытка автоматическая.';
+ if(autoPhase==='full')return 'В Telegram не хватает места. Сохраните копию JSON. Результаты остаются на устройстве.';
+ if(autoPhase==='busy'||autoPhase==='start')return 'Сверяю прогресс с Telegram…';
+ if(pending())return 'Изменения на устройстве. Сохраняю в Telegram…';
+ if(waitingForView)return 'Прогресс получен. Обновление появится после выхода из задания.';
+ const time=lastGood?new Date(lastGood).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}):'';
+ return 'Синхронизировано с Telegram'+(time?' · '+time:'')
+}
+function status3(){return localOK||deviceOK?syncMessage():'Хранилище устройства недоступно. Сохраните резервную копию до выхода.'}
+function phase(name){
+ autoPhase=name;
+ const el=$('#syncStatus');if(el)el.textContent=status3();
+ const now=$('[data-act="syncNow"]');if(now)now.disabled=!autoOn()||autoPhase==='busy';
+ document.body.dataset.sync=autoOn()?(['error','full'].includes(name)?'retry':pending()?'pending':'ok'):'off';
+ const badge=$('#syncHome');if(badge){badge.textContent=status3();badge.hidden=!autoOn()||!['error','full'].includes(name)}
+}
+function autoOptions(){
+ if(!autoSupported()||!replica)return '';
+ return `<label class="setting">Автосинхронизация Telegram<input type="checkbox" id="autoSwitch" ${autoOn()?'checked':''}></label>`
+}
+function autoSwitch(enabled){
+ if(!replica)return;
+ replica.enabled=enabled;persist();clearTimeout(autoTimer);phase(enabled?'start':'off');
+ if(enabled)requestSync(0,true)
+}
+onAction({syncNow:()=>requestSync(0,true)});
+
+
+// Telegram permits 4096 characters per value. Keep a conservative UTF-8 budget.
+// Small revisions fit in one request. For larger ones only changed pieces are
+// written. A head points to the last complete set until the final write succeeds.
+const byteSize=s=>new TextEncoder().encode(s).length;
+function blocks(s){
+ let buf='',n=0,parts=[];
+ for(const ch of s){const k=ch.codePointAt(0),bytes=k<128?1:k<2048?2:k<65536?3:4;
+  if(n+bytes>3600){parts.push(buf);buf='';n=0}
+  buf+=ch;n+=bytes
+ }
+ if(buf)parts.push(buf);return parts
+}
+function groupKey(k){
+ if(k.startsWith('slot/'))return 'c';
+ if(k.startsWith('p/'))return 'p';
+ if(k.startsWith('fix/'))return 'f';
+ if(k.startsWith('vocab/'))return 'v';
+ if(/^(days|log)\//.test(k))return 'd';
+ return 's'
+}
+function decodeHead(str,id){
+ if(!str)throw Error('Нет версии');
+ const h=JSON.parse(str);
+ if(!obj(h)||h.id!==id||!stampOK(h.epoch)||!stampOK(h.rev)||!h.rev||h.epoch>h.rev)throw Error('Недоступна версия');
+ if(h.cells)return checkBranch(h);
+ if(!obj(h.parts)||!Object.keys(h.parts).length||!Object.entries(h.parts).every(([g,bits])=>g.length===1&&syncGroups.includes(g)&&typeof bits==='string'&&/^[ab]{1,600}$/.test(bits)))throw Error('Недоступен список частей');
+ return h
+}
+const pieceName=(id,g,i,bank)=>'rp4_'+id+'_'+g+'_'+i+'_'+bank;
+function pieceKeys(h){
+ const keys=[];
+ for(const [g,banks] of Object.entries(h.parts||{}))for(let i=0;i<banks.length;i++)keys.push(pieceName(h.id,g,i,banks[i]));
+ return keys
+}
+async function readKeys(keys){
+ const data={};
+ for(let i=0;i<keys.length;i+=24){
+  const part=keys.slice(i,i+24),vals=await cloud('getItems',part);
+  for(const k of part){if(!vals?.[k])throw Error('Неполная копия');data[k]=vals[k]}
+ }
+ return data
+}
+async function loadWriter(str,id){
+ const old=cache.get(id);
+ if(old?.str===str)return old;
+ const h=decodeHead(str,id);
+ if(h.cells)return {str,head:h,pieces:{},branch:h};
+ const keys=pieceKeys(h),pieces=await readKeys(keys);
+ const cells={};
+ for(const [g,mask] of Object.entries(h.parts)){
+  const txt=[...mask].map((b,i)=>pieces[pieceName(id,g,i,b)]).join('');
+  const part=JSON.parse(txt);
+  if(!obj(part)||!Object.keys(part).every(k=>groupKey(k)===g&&allowedCell(k)))throw Error('Некорректная часть');
+  Object.assign(cells,part)
+ }
+ if(str!==await cloud('getItem',syncPrefix+id))throw Error('Версия изменилась');
+ return {str,head:h,pieces,branch:checkBranch({id,rev:h.rev,epoch:h.epoch,cells})}
+}
+async function readWriters(){
+ const keys=await cloud('getKeys');
+ if(!Array.isArray(keys))throw Error('Нет связи');
+ const heads=keys.filter(k=>k.startsWith(syncPrefix)&&syncId.test(k.slice(syncPrefix.length)));
+ const data=await readKeys(heads),next=new Map();
+ for(const name of heads){
+  const id=name.slice(syncPrefix.length),item=await loadWriter(data[name],id);
+  next.set(id,item)
+ }
+ for(const [id,rev] of Object.entries(replica.seen))if((next.get(id)?.head.rev||0)<rev)throw Error('Запись ещё не доступна');
+ cache=next;return keys
+}
+function encodeWriter(branch,prev){
+ const {id,rev,epoch,cells}=branch,plain=JSON.stringify(branch);
+ if(byteSize(plain)<=3600)return {str:plain,head:branch,pieces:{},branch};
+ const groups={},pieces={},head={id,rev,epoch,parts:{}};
+ for(const [k,v] of Object.entries(cells))(groups[groupKey(k)]??={})[k]=v;
+ for(const [g,group] of Object.entries(groups)){
+  const parts=blocks(JSON.stringify(group));
+  head.parts[g]=parts.map((part,i)=>{
+   const prior=prev?.head.parts?.[g]?.[i]||'b';
+   const bank=prev?.pieces[pieceName(id,g,i,prior)]===part?prior:prior==='a'?'b':'a';
+   pieces[pieceName(id,g,i,bank)]=part;return bank
+  }).join('')
+ }
+ const str=JSON.stringify(head);if(byteSize(str)>3600)throw Error('capacity');
+ return {str,head,pieces,branch}
+}
+async function uploadWriter(branch,keys){
+ const id=branch.id,prior=cache.get(id),next=encodeWriter(branch,prior);
+ const key=syncPrefix+id,changes=Object.keys(next.pieces).filter(k=>prior?.pieces[k]!==next.pieces[k]);
+ const unused=keys.filter(k=>k.startsWith('rp4_'+id+'_')&&!Object.hasOwn(prior?.pieces||{},k)&&!Object.hasOwn(next.pieces,k));
+ const required=new Set([...keys,key,...changes]).size;
+ if(required>1024){
+  if(required-unused.length>1024)throw Error('capacity');
+  for(let i=0;i<unused.length;i+=24)await cloud('removeItems',unused.slice(i,i+24))
+ }
+ for(let i=0;i<changes.length;i+=3){
+  if(!autoOn()||branch.epoch!==replica.me.epoch)return false;
+  const result=await Promise.allSettled(changes.slice(i,i+3).map(k=>cloud('setItem',k,next.pieces[k])));
+  if(result.some(x=>x.status==='rejected'))throw Error('Запись прервана')
+ }
+ if(!autoOn()||branch.epoch!==replica.me.epoch)return false;
+ if(changes.length&&(await cloud('getItem',key)||'')!==(prior?.str||''))throw Error('Новая версия');
+ await cloud('setItem',key,next.str);
+ if(await cloud('getItem',key)!==next.str)throw Error('Нет подтверждения записи');
+ cache.set(id,next);
+ return true
+}
+// Keep per-account activity additive. Pick one consistent revision for each
+// live exercise. A later reset or explicit import supersedes earlier writers.
+function applyWriters(force){
+ const r=replica,own=r.me,remote=Array.from(cache.values(),e=>e.branch);
+ const epoch=Math.max(own.epoch,...remote.map(b=>b.epoch));
+ const ownCloud=cache.get(own.id)?.branch;
+ const latest=ownCloud?.epoch===epoch?ownCloud:null;
+ if(latest&&latest.rev===own.rev)r.ack=own.rev;
+ if(!latest&&own.rev&&own.epoch===epoch)r.ack=0;
+ const others=remote.filter(b=>b.epoch===epoch&&(b.id!==own.id||b.rev>own.rev));
+ const known=Object.fromEntries(others.map(b=>[b.id,b.rev]).sort(([a],[b])=>a.localeCompare(b)));
+ r.clock=Math.max(r.clock,...remote.map(b=>b.rev));
+ const change=epoch!==own.epoch||latest?.rev>own.rev||!sameState(known,r.seen);
+ if(!change&&!waitingForView)return;
+ const source=others.slice();
+ if(own.epoch===epoch&&!(latest?.rev>own.rev))source.push(own);
+ const merged=materialize(source,S.drafts);
+ const active=({learn:'learn',train:'session',study:'deck'})[route];
+ const editing=document.activeElement?.matches('input:not([type=checkbox]),textarea');
+ const replacing=epoch!==own.epoch;
+ const inExercise=active&&!sameState(merged[active],S[active]);
+ const recentlyEdited=Date.now()-editedAt<(force?1800:30000);
+ if(!replacing&&((inExercise&&recentlyEdited)||editing&&route!=='home')){
+  waitingForView=true;return
+ }
+ if(replacing||latest?.rev>own.rev){
+  if(pending()&&own.rev){
+   // Keep the local state for explicit recovery after an offline reset elsewhere.
+   try{localStorage.setItem(storeKey+'.recovery',JSON.stringify(S))}catch{}
+  }
+  r.me=latest?.epoch===epoch?copyState(latest):newBranch(epoch,own.id);
+  r.ack=r.me.rev;delete known[own.id]
+ }
+ waitingForView=false;r.seen=known;
+ const different=!sameState(merged,S);
+ if(different){
+  S=merged;shadow=copyState(fieldsOf(S));
+  if(replacing){expansion=null;go('home');toast('Прогресс обновлён на другом устройстве')}
+  else if(!active||inExercise){
+   if(!editing||inExercise)refresh()
+  }else renderHeader();
+  if(modal.open&&$('#autoSwitch')){const y=modal.scrollTop;settings();modal.scrollTop=y}
+  else if(modal.open&&$('#goalSelect'))$('#goalSelect').value=String(S.goal)
+ }
+}
+async function exchange(force=false){
+ if(!autoOn())return;
+ phase('busy');
+ try{
+  const previous=JSON.stringify([replica.ack,replica.seen,replica.me.epoch]);
+  const keys=await readWriters();
+  if(!autoOn())return;
+  applyWriters(force);
+  if(pending()){
+   const snapshot=copyState(replica.me);
+   if(await uploadWriter(snapshot,keys)&&snapshot.epoch===replica.me.epoch)replica.ack=snapshot.rev
+  }
+  if(!autoOn())return;
+  retries=0;lastGood=Date.now();
+  if(!replica.lastGood||previous!==JSON.stringify([replica.ack,replica.seen,replica.me.epoch])){
+   replica.lastGood=lastGood;persist()
+  }
+  phase(pending()?'pending':'ok');
+  if(pending())requestSync(1100)
+ }catch(e){
+  if(!autoOn())return;
+  phase(e.message==='capacity'?'full':'error');
+  const after=Math.min(90000,3000*2**Math.min(5,retries++));requestSync(after)
+ }finally{finishLoading()}
+}
+function syncNow(force=false){
+ if(!autoOn()||!bootReady)return Promise.resolve();
+ clearTimeout(autoTimer);foreground=foreground||force;
+ if(syncFlight){repeatSync=true;return syncFlight}
+ const requested=foreground;foreground=false;
+ syncFlight=exchange(requested).finally(()=>{
+  syncFlight=null;
+  if(repeatSync){repeatSync=false;requestSync(200)}
+ });return syncFlight
+}
+function requestSync(delay=0,force=false){
+ if(!autoOn()||!bootReady)return;
+ clearTimeout(autoTimer);foreground=foreground||force;
+ autoTimer=setTimeout(()=>syncNow(),delay)
+}
+function finishLoading(){
+ if(!loadingProfile)return;loadingProfile=false;
+ const b=$('[data-act="todayStart"]');if(b){b.disabled=false;b.innerHTML=ic('play',16)+(resumeStudy()?'Продолжить':Object.keys(S.done).length===24?'Повторить курс':'Начать урок')}
+}
+function startSync(){
+ bootReady=true;
+ if(!autoSupported()||!replica){finishLoading();return}
+ if(autoOn()){setTimeout(finishLoading,3200);syncNow(true)}else{finishLoading();phase('off')}
+ const resume=()=>requestSync(160,true);
+ const suspend=()=>{if(pending())syncNow()};
+ tg.onEvent('activated',resume);tg.onEvent('deactivated',suspend);
+ document.addEventListener('focusout',()=>{if(waitingForView)requestSync(450)});
+ window.addEventListener('online',resume);window.addEventListener('focus',resume);
+ window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
+ window.addEventListener('pagehide',suspend);
+ document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
+ autoPoll=setInterval(()=>{if(autoOn()&&!document.hidden&&tg.isActive!==false&&!syncFlight&&!pending()&&!retries)requestSync(0)},30000)
+}
+function releaseRemote(){
+ if(waitingForView&&!['learn','train','study'].includes(route))requestSync(0,true)
+}
+
+
+function recoveryOption(){
+ if(!replica)return '';
+ try{if(localStorage.getItem(storeKey+'.recovery'))return btn('syncRecovery','Копия до сброса с другого устройства','link')}catch{}
+ return ''
+}
+onAction({syncRecovery:()=>import3(localStorage.getItem(storeKey+'.recovery'))});
 
 
 
@@ -3948,21 +4341,25 @@ const storageCall=(store,name,...args)=>new Promise((resolve,reject)=>{
  store[name](...args,(err,data)=>{clearTimeout(timer);if(err||data===false)reject(Error('Storage unavailable'));else resolve(data)})
 });
 let stamp=0,mirrorTimer,localOK=true,deviceOK=false,writing=false;
-function save(){
+function save(replace=false){
+ captureProgress(replace);persist()
+}
+function storedData(){return JSON.stringify({ts:stamp,data:S,auto:replica,scope:storeKey})}
+function persist(){
  stamp=Math.max(Date.now(),stamp+1);
- try{localStorage.setItem(storeKey,JSON.stringify({ts:stamp,data:S}));localOK=true}catch{localOK=false;if(!deviceAvailable)warning()}
+ try{localStorage.setItem(storeKey,storedData());localOK=true}catch{localOK=false;if(!deviceAvailable)warning()}
  if(deviceAvailable){clearTimeout(mirrorTimer);mirrorTimer=setTimeout(mirror,300)}
 }
 async function mirror(){
  if(writing||!stamp||!deviceAvailable)return;
  writing=true;const ts=stamp;
- try{await storageCall(tg.DeviceStorage,'setItem','rp3_device',JSON.stringify({ts,data:S}));deviceOK=true}
+ try{await storageCall(tg.DeviceStorage,'setItem','rp3_device',storedData());deviceOK=true}
  catch{deviceOK=false;if(!localOK)warning()}
  finally{writing=false;if(ts!==stamp)mirror()}
 }
-function status3(){return localOK||deviceOK?'Прогресс сохраняется на этом устройстве. '+(cloudAvailable?'Для другого устройства можно вручную сохранить копию в Telegram.':'Для переноса используйте резервную копию.'):'Скачайте резервную копию до выхода.'}
+function restoreScope(){return replica?(autoOn()?'на всех устройствах с автосинхронизацией Telegram':'на этом устройстве и, при включении синхронизации, на других устройствах Telegram'):'на этом устройстве'}
 function applyBackup(data,detail){
- confirmBox('Заменить текущий прогресс?',detail+' Загруженная копия заменит результаты и настройки на этом устройстве.','Восстановить',()=>{S=data;expansion=null;save();go('home');toast('Прогресс восстановлен')})
+ confirmBox('Заменить текущий прогресс?',detail+' Загруженная копия заменит результаты и настройки '+restoreScope()+'.','Восстановить',()=>{S=data;expansion=null;save(true);go('home');toast('Прогресс восстановлен')})
 }
 function failImport(){showDialog('Копия не открылась','<p>Нужен полный JSON из настроек SRB Training. Текущий прогресс сохранён.</p>'+btn('settings','В настройки','primary'))}
 function import3(str){try{if(str.length>5000000)throw Error();const data=validate(JSON.parse(str));applyBackup(data,'Карточек с оценками — '+Object.keys(data.p).length+'. Уроков — '+Object.keys(data.done).length+'.')}catch{failImport()}}
@@ -3980,9 +4377,9 @@ async function cloudHead(){
 const partKeys=h=>Array.from({length:h.n},(_,i)=>'rp3_'+h.bank+'_'+i);
 function syncError(){showDialog('Telegram не ответил','<p>Проверьте подключение и повторите попытку. Локальные результаты сохранены.</p>'+btn('settings','К настройкам','primary'))}
 async function syncDialog(){
- showDialog('Копия в Telegram','<p id="fetching">Проверяю сохранения…</p>');
+ showDialog('Резервная копия','<p id="fetching">Проверяю сохранения…</p>');
  try{let h=await cloudHead();if(!modal.open||!$('#fetching'))return;
- showDialog('Копия в Telegram','<p>Перенос между устройствами по запросу. В копию попадут настройки, прогресс и ответы текущих занятий. Черновики из списка фраз останутся на устройстве.</p><p class="notice">'+(h?'Последняя запись — '+new Date(h.ts).toLocaleString('ru'):'Пока нет сохранённой копии.')+'</p><div class="actions">'+btn('pushCloud','Сохранить копию','primary',h?.ts||0)+(h?btn('pullCloud','Восстановить','soft')+btn('clearCloud','Удалить копию','link danger',h.ts):'')+'</div>')
+ showDialog('Резервная копия','<p>Это отдельная копия на случай восстановления. Автосинхронизация её не меняет. В копию входят настройки, прогресс и ответы текущих занятий.</p><p class="notice">'+(h?'Последняя запись — '+new Date(h.ts).toLocaleString('ru'):'Пока нет сохранённой копии.')+'</p><div class="actions">'+btn('pushCloud','Сохранить копию','primary',h?.ts||0)+(h?btn('pullCloud','Восстановить','soft')+btn('clearCloud','Удалить копию','link danger',h.ts):'')+'</div>')
  }catch{if($('#fetching')&&modal.open)syncError()}
 }
 async function pushCloud(ts){
@@ -4009,10 +4406,10 @@ async function pullCloud(){
 }
 onAction({
  sync3:syncDialog,pushCloud:t=>confirmBox('Записать результаты в Telegram?','Копия в вашем аккаунте будет заменена текущим прогрессом.','Сохранить',()=>pushCloud(+t)),
- pullCloud,clearCloud:t=>confirmBox('Удалить копию?','Локальный прогресс сохранится.','Удалить',async()=>{
+ pullCloud,clearCloud:t=>confirmBox('Удалить копию?','Прогресс и автосинхронизация сохранятся.','Удалить',async()=>{
   try{const h=await cloudHead();if(h?.ts!==+t)return syncDialog();const keys=(await cloud('getKeys')).filter(k=>/^rp3_(index|[ab]_\d+)$/.test(k));await cloud('removeItems',keys);toast('Копия удалена')}catch{syncError()}
  }),
- privacy:()=>showDialog('Данные приложения','<p>Материалы курса и ключи ответов открыты. Прогресс хранится отдельно на устройстве. В Telegram пользовательский номер разделяет локальные профили. Облачная копия создаётся только по команде в настройках.</p><p>У тренажёра нет собственного сервера или аналитики. Веб-версию обслуживает GitHub Pages, интерфейс Telegram подключается с telegram.org. Резервная копия содержит ваши ответы. Передавайте её только себе.</p>'+btn('settings','Назад','soft')),
+ privacy:()=>showDialog('Данные приложения','<p>Материалы курса открыты. Результаты хранятся на устройстве. В Telegram номер аккаунта разделяет локальные профили. При включённой автосинхронизации оценки, настройки и текущие ответы попадают в облачное хранилище этого бота для вашего аккаунта. Черновики из «Все фразы» остаются на устройстве.</p><p>Отключение приостанавливает обмен на этом устройстве. При повторном включении локальные занятия тоже синхронизируются. Ручная резервная копия хранится отдельно.</p><p>У тренажёра нет собственного сервера или аналитики. Веб-версию обслуживает GitHub Pages, интерфейс Telegram подключается с telegram.org. Резервная копия содержит ваши ответы. Передавайте её только себе.</p>'+btn('settings','Назад','soft')),
  paste3:()=>{showDialog('Перенос текстом','<p>Скопируйте данные себе или вставьте текст резервной копии для восстановления.</p><textarea id="copy3" aria-label="Данные прогресса" spellcheck="false"></textarea><div class="actions">'+btn('copy3','Скопировать','soft')+btn('load3','Восстановить','primary')+'</div>');$('#copy3').value=JSON.stringify(S)},
  copy3:async(_,b)=>{let el=$('#copy3');el.select();try{await navigator.clipboard.writeText(el.value);b.textContent='Скопировано'}catch{b.textContent='Выделено для копирования'}},load3:()=>import3($('#copy3').value)
 });
@@ -4033,15 +4430,26 @@ function boot(){
   tg.onEvent('activated',updateDay)
  }
  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',toggleTheme);
- let broken=false;
- function read(str){if(!str)return;const v=JSON.parse(str);if(!Number.isSafeInteger(v.ts)||v.ts<1)throw Error();if(v.ts>stamp){S=validate(v.data);stamp=v.ts}}
+ let broken=false,meta=null;
+ function read(str){if(!str)return;const v=JSON.parse(str);if(v.scope&&v.scope!==storeKey)return;if(!Number.isSafeInteger(v.ts)||v.ts<1)throw Error();if(v.ts>stamp){S=validate(v.data);stamp=v.ts;meta=v.auto||null}}
  try{read(localStorage.getItem(storeKey))}catch{broken=true}
+ initReplica(meta);
+ loadingProfile=autoOn();
  go('home');
  if(deviceAvailable){
   const initial=stamp;
-  storageCall(tg.DeviceStorage,'getItem','rp3_device').then(str=>{if(stamp!==initial)return;read(str);if(stamp>initial){save();if(!modal.open)go('home')}}).catch(()=>{if(broken)warning()});
+  const deviceRead=storageCall(tg.DeviceStorage,'getItem','rp3_device');
+  deviceRead.then(str=>{
+   if(stamp!==initial)return;
+   read(str);
+   if(stamp>initial){
+    initReplica(meta);persist();
+    if(!modal.open&&route==='home')go('home')
+   }
+  }).catch(()=>{if(broken)warning()}).finally(startSync);
+  setTimeout(finishLoading,3500);
   window.addEventListener('pagehide',mirror);document.addEventListener('visibilitychange',()=>{if(document.hidden)mirror()})
- }else if(broken)warning()
+ }else{if(broken)warning();startSync()}
 }
 boot();
 
