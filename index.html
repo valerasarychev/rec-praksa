@@ -92,7 +92,7 @@ dialog{max-height:calc(92dvh - var(--top) - var(--safe));overscroll-behavior:con
 .active .tile{background:var(--mid);color:var(--deep)}
 .passed .tile{background:var(--ok);color:var(--green)}
 .courseFoot,.practiceStart{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--stroke)}
-.courseFoot .soft{min-height:40px;font-size:calc(14px * var(--font-scale,1))}
+.courseFoot .soft{font-size:calc(14px * var(--font-scale,1))}
 .practiceStart{padding:26px}.practiceStart p{font-size:calc(15px * var(--font-scale,1));color:var(--muted);margin-top:5px}
 .backlog{margin-top:18px}.backlog .info strong{overflow-wrap:anywhere}
 #copy3{font-size:calc(16px * var(--font-scale,1));resize:vertical;height:125px;border:1px solid var(--stroke);background:var(--shade);border-radius:14px;width:100%;margin-bottom:16px;padding:12px}
@@ -125,7 +125,7 @@ dialog{max-height:calc(92dvh - var(--top) - var(--safe));overscroll-behavior:con
 .pair{padding:13px 9px;min-height:66px;gap:5px;font-size:calc(16px * var(--font-scale,1))}
 .assemble,.bank{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 0}
 .assemble{margin:20px 0;min-height:86px;border-block:1px dashed var(--stroke)}
-.token{min-height:45px;border-radius:13px;padding:8px 15px;box-shadow:0 2px 0 var(--stroke)}.token:disabled{background:var(--shade);color:transparent;box-shadow:none}
+.token{border-radius:13px;box-shadow:0 2px 0 var(--stroke)}.token:disabled{background:var(--shade);color:transparent;box-shadow:none}
 .assemble .token{background:var(--soft);color:var(--link)}
 .dialogue{display:flex;gap:9px;flex-direction:column;margin-bottom:18px}
 .bubble{align-self:flex-start;padding:12px 16px;background:var(--shade);border-radius:17px 17px 17px 4px;font-size:calc(19px * var(--font-scale,1));max-width:95%}
@@ -141,7 +141,6 @@ dialog{max-height:calc(92dvh - var(--top) - var(--safe));overscroll-behavior:con
 .feedback strong{display:flex;gap:8px;align-items:center}.feedback p{color:var(--ink);margin-top:9px;font-size:calc(15px * var(--font-scale,1))}.corrected{margin-top:5px;font-size:calc(18px * var(--font-scale,1))}
 mark{background:transparent;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .studyFoot{display:flex;align-items:center;gap:17px;margin:20px 0 0;border-top:1px solid var(--stroke);padding-top:20px;background:var(--panel)}
-.studyFoot .primary{margin-left:auto;min-width:150px;min-height:48px}
 .wordFront{text-align:center;padding:18px 0}.wordFront h1{font-size:calc(44px * var(--font-scale,1));overflow-wrap:anywhere;margin:12px auto;color:var(--link)}.wordFront p{font-size:calc(20px * var(--font-scale,1))}
 .flip{display:flex;margin:20px auto}.rating{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .rate{padding:13px 4px;display:grid;gap:4px;font-size:calc(16px * var(--font-scale,1));border-radius:13px}.rate small{font-size:calc(13px * var(--font-scale,1))}.rate.r2{background:var(--soft);color:var(--link)}.rate.r0{color:var(--red)}
@@ -161,7 +160,7 @@ mark{background:transparent;color:inherit;font-weight:700;text-decoration:underl
  .exercise{padding:18px 22px 0}.exercise .meta{font-size:calc(14px * var(--font-scale,1))}.exercise .meta .link{font-size:calc(13px * var(--font-scale,1))}
  .exerciseContent{padding:18px 0 6px}.lessonText{padding:5px 0}.lessonText p{font-size:calc(17px * var(--font-scale,1))}
  .studyTop b{font-size:calc(17px * var(--font-scale,1))}.lessonMeter{margin:13px 0 18px}.studyFoot{padding:15px 0 calc(14px + var(--safe));position:sticky;bottom:0;gap:15px}
- .studyFoot .primary{min-width:115px;font-size:calc(14px * var(--font-scale,1));padding-inline:16px}.studyFoot .link{font-size:calc(14px * var(--font-scale,1))}
+ .studyFoot .link{font-size:calc(14px * var(--font-scale,1))}
  .question{font-size:calc(24px * var(--font-scale,1))}.feedback{padding:14px 15px}.writebox input{font-size:calc(18px * var(--font-scale,1))}
  [data-screen=study] .exercise{padding-bottom:21px}.rating{gap:6px}.rate{font-size:calc(14px * var(--font-scale,1))}.rate small{font-size:calc(12px * var(--font-scale,1))}.wordFront h1{font-size:calc(36px * var(--font-scale,1))}
  .section3 summary{padding:14px;gap:12px}.section3 summary strong{font-size:calc(17px * var(--font-scale,1))}.courseFoot{padding:12px 15px}
@@ -169,33 +168,33 @@ mark{background:transparent;color:inherit;font-weight:700;text-decoration:underl
 @media(max-width:620px){
  .welcome p{max-width:100%}.hero .scene{width:102%}.head .streak{font-size:calc(14px * var(--font-scale,1))}
  .sourceStat{padding:18px 0}.dayword{padding:20px}
- .section3 summary strong{font-size:calc(16px * var(--font-scale,1))}.map{margin-top:17px}.courseFoot .soft{padding-inline:13px}
+ .section3 summary strong{font-size:calc(16px * var(--font-scale,1))}.map{margin-top:17px}
  .choice{padding:11px 13px;font-size:calc(16px * var(--font-scale,1));gap:12px}.choices{margin-top:20px}
  .pairs{gap:9px}.pair{font-size:calc(15px * var(--font-scale,1));padding-inline:6px}.exercise{padding:14px 16px 0}
  .lessonText .tile{width:46px;height:46px;border-radius:14px}.lessonText p{font-size:calc(16px * var(--font-scale,1))}.say{padding:17px}.say strong{font-size:calc(21px * var(--font-scale,1))}.say p{font-size:calc(15px * var(--font-scale,1))}
  .wordFilter{grid-template-columns:minmax(0,1fr) minmax(0,128px);gap:6px}.wordFilter .search{padding-right:4px}
  .practiceStart select{max-width:155px}.wBar span{font-size:calc(15px * var(--font-scale,1))}.wBar small{display:block;font-size:calc(12px * var(--font-scale,1))}
- .wBar .primary{font-size:calc(14px * var(--font-scale,1));padding:10px 16px}.setting{gap:6px}.setting select{max-width:145px}.studyFoot{gap:10px}
- .studyFoot .link{font-size:calc(13px * var(--font-scale,1));gap:4px}.studyFoot .primary{padding-inline:13px}
+ .wBar .primary{font-size:calc(14px * var(--font-scale,1))}.setting{gap:6px}.setting select{max-width:145px}.studyFoot{gap:10px}
+ .studyFoot .link{font-size:calc(13px * var(--font-scale,1));gap:4px}
 }
 @media(max-width:389px){
  nav button{font-size:calc(11px * var(--font-scale,1))}.section3 summary{gap:8px;padding-inline:10px}.courseFoot{padding-inline:10px;gap:6px}.courseFoot .soft,.courseFoot .link{font-size:calc(13px * var(--font-scale,1))}
  .topic .badge{font-size:calc(11px * var(--font-scale,1));padding:5px 6px}
- .exercise{padding-inline:13px}.studyFoot .primary{min-width:94px;padding:11px;font-size:calc(13px * var(--font-scale,1))}
+ .exercise{padding-inline:13px}
  .studyTop b{font-size:calc(16px * var(--font-scale,1))}.studyTop small{font-size:calc(12px * var(--font-scale,1))}.studyTop{gap:9px}.pair{font-size:calc(14px * var(--font-scale,1))}
- .rate{font-size:calc(12px * var(--font-scale,1))}.rate small{font-size:calc(11px * var(--font-scale,1))}.practiceStart{padding:16px 13px}.practiceStart .primary{padding-inline:14px}
+ .rate{font-size:calc(12px * var(--font-scale,1))}.rate small{font-size:calc(11px * var(--font-scale,1))}.practiceStart{padding:16px 13px}
  .wordFilter{grid-template-columns:1fr}.setting .sel{max-width:128px}.rating{gap:4px}.exercise .char{width:38px}
 }
-@media(max-width:350px){nav button{font-size:calc(10px * var(--font-scale,1))}.hero .primary,.hero .outline{padding-inline:8px}.exercise .meta{font-size:calc(13px * var(--font-scale,1))}.exercise .meta .link{font-size:calc(12px * var(--font-scale,1))}.welcome .actions{gap:4px}}
+@media(max-width:350px){nav button{font-size:calc(10px * var(--font-scale,1))}.exercise .meta{font-size:calc(13px * var(--font-scale,1))}.exercise .meta .link{font-size:calc(12px * var(--font-scale,1))}.welcome .actions{gap:4px}}
 
 .voice{display:block;margin-bottom:8px}.question.ask{font-size:calc(21px * var(--font-scale,1));letter-spacing:-.35px}
 @media(max-width:620px){.question.ask{font-size:calc(19px * var(--font-scale,1))}.voice{font-size:calc(13px * var(--font-scale,1))}}
 .themeWords{padding:12px 16px;background:var(--soft);border-radius:15px}.themeWords .link{flex-shrink:0}.notice .link{display:flex;margin-top:6px;text-align:left}.courseFoot{justify-content:flex-start;gap:24px}.courseFoot .soft{margin-left:auto}
 @media(max-width:620px){.courseFoot{gap:14px}}
-@media(max-width:390px){.courseFoot{gap:9px}.courseFoot .soft{padding-inline:10px;gap:4px}}
+@media(max-width:390px){.courseFoot{gap:9px}}
 
 .syncHome{margin-top:13px;padding:12px 16px;border-radius:15px;color:var(--link);font-size:calc(14px * var(--font-scale,1));background:var(--soft)}
-.syncActions{gap:8px 18px;margin:8px 0 16px}.syncActions .soft{font-size:calc(14px * var(--font-scale,1));padding-inline:16px}
+.syncActions{gap:8px 18px;margin:8px 0 16px}.syncActions .soft{font-size:calc(14px * var(--font-scale,1))}
 #syncStatus{margin:6px 0 12px;line-height:1.45}
 [data-sync=retry] .tools [data-act=settings],[data-sync=pending] .tools [data-act=settings]{position:relative}
 [data-sync=retry] .tools [data-act=settings]:after,[data-sync=pending] .tools [data-act=settings]:after{content:'';position:absolute;top:0;right:0;border:2px solid var(--panel);width:8px;height:8px;border-radius:50%;background:var(--accent)}
@@ -274,8 +273,24 @@ button,.sel,.search,.select,.entry,.row>*,.topic>*,.tools,.focus,.panel,main,mai
 button,.sel select,.search,.pageTop .soft,.courseFoot .soft,.switches button,.link,.round,.brand,.streak,.token,.bubble .link,.soft,.chapter summary,.entry summary,.letters .char,.exercise .char,.blank{min-height:var(--tap)}
 button,.link,.streak,.round,.token,.bubble .link,.letters .char,.exercise .char,.brand,.switches button{min-width:var(--tap)}
 button,.link,.choice,.rate,.pair,.topic small,.badge,.hard,.wordFront,.words .entry .when,.tbar .link,.wBar .primary{white-space:normal;overflow-wrap:anywhere}
-button:is(.primary,.destructive),.hero .primary,.hero .outline,.cardfoot .primary,.studyFoot .primary,.switches .primary,.switches .soft{height:auto;min-height:var(--action)}
-button.destructive{border-radius:30px;padding:12px 18px;color:var(--red);background:var(--bad);font-size:calc(16px * var(--font-scale,1));font-weight:630}
+/* Google Sans has built-in side bearings and room above the capitals.
+   Count the border once and lift the line slightly for an optical center. */
+:is(.wrap,.dbody) button:is(.primary,.soft,.outline,.destructive,.token),
+.intro .actions .primary{
+ --pad-x:17px;--pad-y:12px;--lift:.75px;--frame:0px;
+ height:auto;min-height:var(--action);min-width:var(--tap);
+ padding-inline:calc(max(var(--pad-x), .6em) - var(--frame));
+ padding-block:calc(var(--pad-y) - var(--frame) - var(--lift)) calc(var(--pad-y) - var(--frame) + var(--lift));
+ line-height:1.25;text-align:center;justify-content:center;align-items:center
+}
+:is(.wrap,.dbody) :is(.switches,.pageTop,.courseFoot,.syncActions) button:is(.primary,.soft),
+.wrap button.token{
+ --pad-x:15px;--pad-y:10px;min-height:var(--tap)
+}
+.wrap .hero button.outline,.wrap .switches button.soft,.wrap button.token{
+ --frame:1px;border-width:1px
+}
+button.destructive{border-radius:30px;color:var(--red);background:var(--bad);font-size:calc(15px * var(--font-scale,1));font-weight:630}
 button.destructive:hover{box-shadow:inset 0 0 0 2px currentColor}
 button:focus-visible,summary:focus-visible{outline-offset:1px}
 button:disabled{cursor:default}
@@ -291,7 +306,7 @@ input:focus-visible,.writebox input:focus{outline:2px solid var(--outline);outli
 .head nav{gap:18px}
 .welcome.resume h1{font-size:calc(30px * var(--font-scale,1));letter-spacing:-.6px;max-width:53%;margin-top:6px}
 .greet{font-size:calc(16px * var(--font-scale,1));color:var(--sky-muted);font-weight:520}
-.hero .primary,.hero .outline{padding-block:10px;font-size:calc(15px * var(--font-scale,1))}
+.hero .primary,.hero .outline{font-size:calc(15px * var(--font-scale,1))}
 .hero .primary:disabled{color:var(--sky-muted);background:var(--sunlight)}
 .nested{justify-content:flex-start}.nested h1{flex:1}.nested{flex-wrap:wrap}
 .info,.question,.ask,.corrected,.meta>span,.hero h1,.tile,.wordFront,.section3 summary strong,.numbers small,.badge,.when{overflow-wrap:anywhere}
@@ -313,7 +328,7 @@ input:focus-visible,.writebox input:focus{outline:2px solid var(--outline);outli
 .studyFoot,.cardfoot{display:flex;position:static;flex-wrap:wrap;flex-direction:row;align-items:center;justify-content:flex-start;padding:16px 0 0;margin-top:20px;border-top:1px solid var(--stroke)}
 .studyFoot .cost{flex-basis:100%;font-size:calc(13px * var(--font-scale,1));color:var(--muted)}
 .studyFoot:has(.cost){row-gap:0}.studyFoot:has(.cost) .primary{margin-top:12px}
-.studyFoot .primary,.cardfoot .primary{margin-left:auto;min-width:min(132px,100%);width:auto;padding:12px 18px;font-size:calc(15px * var(--font-scale,1))}
+.studyFoot .primary,.cardfoot .primary{margin-left:auto;width:auto;font-size:calc(15px * var(--font-scale,1))}
 .helpLine{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-basis:100%}
 .helpLine small{font-size:calc(13px * var(--font-scale,1));color:var(--muted)}.helpLine button{text-decoration:underline;text-underline-offset:3px}
 .cardfoot .minor{gap:4px 12px;flex-wrap:wrap}.cardfoot .minor .link{font-size:calc(14px * var(--font-scale,1))}
@@ -323,7 +338,6 @@ input:focus-visible,.writebox input:focus{outline:2px solid var(--outline);outli
 .numbers strong{line-height:1.2}
 section .meta,.exercise .meta{gap:8px}
 .hero .actions{gap:8px}.courseFoot{padding:12px 16px}.courseFoot .soft{margin-left:auto}
-.switches button,.switches .soft,.switches .primary{padding:10px 14px;min-height:44px}
 .setting{gap:12px;min-height:48px}.setting input[type=checkbox]{flex-shrink:0}
 body:has(dialog[open]){overflow:hidden}
 dialog .dtop{gap:12px}dialog .dtop h2{flex:1;min-width:0}
@@ -357,7 +371,7 @@ dialog .dbody{overflow-wrap:anywhere}
  .pageTop h1,h1{font-size:calc(28px * var(--font-scale,1))}
  .topic{padding-inline:14px}
  .topic+.topic:before{left:14px;right:14px}
- .hero .primary,.hero .outline{padding-inline:15px;font-size:calc(14px * var(--font-scale,1))}
+ .hero .primary,.hero .outline,.dbody button.destructive{font-size:calc(14px * var(--font-scale,1))}
  .helpLine{display:block}.helpLine small{display:block}
 }
 @media(max-width:620px){
@@ -365,7 +379,7 @@ dialog .dbody{overflow-wrap:anywhere}
  .hero .welcome{padding:22px 18px 40%}
  .row.section{gap:8px}
  .streak{padding:0}.courseFoot{padding-inline:12px}
- .setting select{max-width:145px}.switches button{padding-inline:12px}
+ .setting select{max-width:145px}
  .letters{gap:8px}
  .wordFilter{grid-template-columns:minmax(0,1fr) minmax(0,128px)}
  .rating{grid-template-columns:repeat(2,minmax(0,1fr))}.rate{min-height:58px;font-size:calc(15px * var(--font-scale,1))}
@@ -373,9 +387,8 @@ dialog .dbody{overflow-wrap:anywhere}
 @media(max-width:389px){
  .head .tools{gap:4px}
  .hero .welcome{padding:20px 14px 40%}
- .hero .primary,.hero .outline{padding-inline:12px;font-size:calc(14px * var(--font-scale,1))}
  .topic,.section3 summary{padding-inline:12px;gap:9px}
- .courseFoot{gap:8px 12px}.courseFoot .soft{padding-inline:12px}
+ .courseFoot{gap:8px 12px}
  .tbar .link{font-size:calc(13px * var(--font-scale,1))}
  .letters{gap:6px}.wordFilter{grid-template-columns:1fr}
  .numbers{grid-template-columns:1fr}.panel .numbers>div,.dbody .numbers>div{flex-direction:row-reverse;justify-content:space-between;padding:12px 16px}
@@ -383,7 +396,6 @@ dialog .dbody{overflow-wrap:anywhere}
 }
 @media(max-width:350px){
  .head .brand{font-size:calc(19px * var(--font-scale,1))}.tools{gap:0}.head{gap:4px}
- .hero .primary,.hero .outline{font-size:calc(13px * var(--font-scale,1));padding-inline:10px}
  .letters{gap:6px}.cardfoot .minor{gap:8px}
  .tbar,.meta{flex-wrap:wrap}.tbar .link{margin-left:auto}
 }
@@ -442,7 +454,7 @@ dialog .dbody{overflow-wrap:anywhere}
 .large .meta .badge,.large .badge,.large .hard small{white-space:normal}
 .large .result{display:flex;flex-wrap:wrap;gap:8px}.large :is(.answers>div,.legend>div){flex-wrap:wrap}
 .large .gap{max-width:100%}.large .gap .blank{max-width:calc(100% - 24px)}
-.large .hero .primary,.large .hero .outline{padding:12px 16px;font-size:calc(15px * var(--font-scale,1))}
+.large .hero .primary,.large .hero .outline{font-size:calc(15px * var(--font-scale,1))}
 .large .hero .actions{max-width:54%}
 @media(max-width:760px){
  .large .head{flex-wrap:nowrap}
